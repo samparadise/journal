@@ -1,0 +1,47 @@
+{
+  "id": "austin-2026",
+  "name": "Austin Road Trip 2026 🚗💨",
+  "start_date": "2026-09-03",
+  "end_date": "2026-09-07",
+  "settings": {
+    "mid_event_join": "welcome",
+    "streak_scope": "event"
+  },
+  "welcome": {
+    "body": "Get ready, {name}! 🚗💨 Austin Road Trip 2026 starts tomorrow — your first prompt lands in the morning!",
+    "mid_body": "Welcome aboard, {name}! 🚗💨 Austin Road Trip 2026 is already underway — you're jumping in mid-trip, and today's prompt is waiting."
+  },
+  "farewell": {
+    "body": "That's a wrap on Austin Road Trip 2026, {name}! 🚗💨 You finished {done} of {total} prompts and wrote {words} words. Hope it was a blast — see you next time!"
+  },
+  "prompts": [
+    {
+      "date": "2026-09-04",
+      "id": "20260904-hilarious",
+      "body": "Tell me about something hilarious that happened since you left home.",
+      "subtext": "Also, did you forget anything?",
+      "icon": "pickuptruck"
+    },
+    {
+      "date": "2026-09-05",
+      "id": "20260905-day1",
+      "body": "First full day in Austin! What were the best things?",
+      "subtext": "How was the weather?",
+      "icon": "hanburger"
+    },
+    {
+      "date": "2026-09-06",
+      "id": "20260906-sun",
+      "body": "Sunday already! What did the plan end up being? Where are you?",
+      "subtext": "Austin or Dallas? Or somewhere else?",
+      "icon": "city"
+    },
+    {
+      "date": "2026-09-07",
+      "id": "20260907-home",
+      "body": "Getting back home day. What was the best part of the trip?",
+      "subtext": "How many Buck-ees stops?",
+      "icon": "home"
+    }
+  ]
+}
