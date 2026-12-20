@@ -1,0 +1,46 @@
+{
+  "id": "nyc-2026",
+  "name": "NYC Adventure 2026 🗽",
+  "start_date": "2026-12-26",
+  "end_date": "2026-12-29",
+  "settings": {
+    "mid_event_join": "welcome",
+    "streak_scope": "event"
+  },
+  "welcome": {
+    "mid_body": "Surprise, {name}! 🗽 NYC Adventure 2026 starts today! Your first prompt is in the app — save it for tonight once you're settled in. Have an amazing trip!"
+  },
+  "farewell": {
+    "body": "That's a wrap on NYC Adventure 2026, {name}! 🗽 You finished {done} of {total} prompts and wrote {words} words. Hope New York was a blast — see you next time!"
+  },
+  "prompts": [
+    {
+      "date": "2026-12-26",
+      "id": "20261226-arrived",
+      "body": "You made it to New York City! What's the very first thing that surprised you?",
+      "subtext": "Sounds, smells, people, buildings... what did you notice right away?",
+      "icon": "city"
+    },
+    {
+      "date": "2026-12-27",
+      "id": "20261227-stranger",
+      "body": "Pick one stranger you saw in New York today and invent their whole life story.",
+      "subtext": "Where were they going? What's in their bag? What's their big secret?",
+      "icon": "persons"
+    },
+    {
+      "date": "2026-12-28",
+      "id": "20261228-liveinnyc",
+      "body": "You get to live in New York City for a whole year. Where's your apartment, and what's your everyday routine?",
+      "subtext": "Subway or taxi? Favorite breakfast spot? What do you do on Saturdays?",
+      "icon": "room"
+    },
+    {
+      "date": "2026-12-29",
+      "id": "20261229-home",
+      "body": "Heading home! What's one New York moment you never want to forget, and one thing Tulsa should copy from NYC?",
+      "subtext": "Bagels? Subways? Giant pretzels? Make your case.",
+      "icon": "plane"
+    }
+  ]
+}
