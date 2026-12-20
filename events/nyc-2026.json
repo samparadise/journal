@@ -19,7 +19,7 @@
       "id": "20261226-arrived",
       "body": "You made it to New York City! What's the very first thing that surprised you?",
       "subtext": "Sounds, smells, people, buildings... what did you notice right away?",
-      "icon": "city"
+      "icon": "taxi"
     },
     {
       "date": "2026-12-27",
@@ -33,14 +33,14 @@
       "id": "20261228-liveinnyc",
       "body": "You get to live in New York City for a whole year. Where's your apartment, and what's your everyday routine?",
       "subtext": "Subway or taxi? Favorite breakfast spot? What do you do on Saturdays?",
-      "icon": "room"
+      "icon": "nyc-skyline"
     },
     {
       "date": "2026-12-29",
       "id": "20261229-home",
       "body": "Heading home! What's one New York moment you never want to forget, and one thing Tulsa should copy from NYC?",
       "subtext": "Bagels? Subways? Giant pretzels? Make your case.",
-      "icon": "plane"
+      "icon": "liberty"
     }
   ]
 }
