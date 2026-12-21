@@ -10,8 +10,9 @@ bizRegistrations = [];	// list of Business IDs this user is registered with
 let appToken;			// application token for Jupiter graph
 
 let userMobile;         // user's mobile number E164 unique ID
-let serverCode;         // auth code returned by the server
-let newDeviceToken;     // new token to store as cookie on device
+                        // (the server no longer returns the SMS code or a device
+                        // token from /auth/; /register/ checks the code and mints
+                        // the token — see verifyAuthenticationCode)
 
 let userToken;			// authenticated user token (device cookie)
 let userProfile;
@@ -117,14 +118,17 @@ async function j2AuthInit(bizid,apptok) {
 	}
 }
 
-//	requestAuthenticationCode(phonenumber).then(serverCode => {
-//		if (serverCode) {
-//		// Handle the serverCode
+//	requestAuthenticationCode(phonenumber).then(mobile => {
+//		if (mobile) {
+//		// Code was texted; ask the user to type it in
 //		} else {
-//			// Handle the case where no auth code was returned
+//			// Sending failed
 //		}
 //	});
 //
+// The server texts the code and returns only the normalized mobile. It no
+// longer returns the code itself (that made the SMS pointless), so success
+// is "HTTP OK + a mobile back", not "got an authcode".
 function requestAuthenticationCode(phoneNumber, bizid) {
 	return fetch(serverURL + apiAuthMobile, {
 		method: 'POST',
@@ -133,18 +137,14 @@ function requestAuthenticationCode(phoneNumber, bizid) {
 		},
 		body: JSON.stringify({ mobile: phoneNumber, bizid: bizid || bizID })
 	})
-	.then(response => response.json())
-	.then(data => {
-		console.log("AUTH", data);
-		if (data?.authcode) {
-			userMobile = data.mobile;
-			serverCode = data.authcode;
-			newDeviceToken = data.newtoken;
-			return serverCode;
-		} else {
-			console.error("!! DIDN'T GET AN AUTH CODE !!");
+	.then(async response => {
+		const data = await response.json().catch(() => ({}));
+		if (!response.ok || !data?.mobile) {
+			console.error("AUTH: code not sent", response.status, data?.detail);
 			return null;
 		}
+		userMobile = data.mobile;
+		return userMobile;
 	})
 	.catch(error => {
 		console.error('Error:', error);
@@ -152,43 +152,45 @@ function requestAuthenticationCode(phoneNumber, bizid) {
 	});
 }
 
+// The server checks the code (single-use, expiring, attempt-capped) and, only
+// if it's right, mints and returns the device token we store as the cookie.
 async function verifyAuthenticationCode(userCode) {
 
-	if (userCode.trim() == serverCode) {
-		console.log(JSON.stringify({ token: newDeviceToken, mobile: userMobile }));
+	if (!userMobile || !userCode || !userCode.trim()) {
+		isAuthenticated = false;
+		return isAuthenticated;
+	}
 
-		try {
-			const response = await fetch(serverURL + apiAuthRegister, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({
-					token: newDeviceToken,
-					mobile: userMobile
-				})
-			});
+	try {
+		const response = await fetch(serverURL + apiAuthRegister, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({
+				mobile: userMobile,
+				code: userCode.trim()
+			})
+		});
 
-			if (!response.ok) {
-				const errorData = await response.json();
-				throw new Error(`Error: ${response.status} - ${errorData.detail}`);
-			}
-
-			const responseData = await response.json();
-			isAuthenticated = true;
-			setCookie(newDeviceToken, 30); // 30 days (?)
-			userToken = getCookie();
-
-			userProfile = await fetchUserProfile(appToken, userToken);
-
-			console.log("AUTH!", userProfile);
-			return isAuthenticated;
-		} catch (error) {
-			console.error('AUTH VERIFY:', error);
-			isAuthenticated = false;
-			return isAuthenticated;
+		if (!response.ok) {
+			const errorData = await response.json().catch(() => ({}));
+			throw new Error(`Error: ${response.status} - ${errorData.detail}`);
 		}
-	} else {
+
+		const responseData = await response.json();
+		if (!responseData?.token) throw new Error("no device token returned");
+
+		isAuthenticated = true;
+		setCookie(responseData.token, 90); // matches the server's 90-day token TTL
+		userToken = getCookie();
+
+		userProfile = await fetchUserProfile(appToken, userToken);
+
+		console.log("AUTH!", userProfile);
+		return isAuthenticated;
+	} catch (error) {
+		console.error('AUTH VERIFY:', error);
 		isAuthenticated = false;
 		return isAuthenticated;
 	}
