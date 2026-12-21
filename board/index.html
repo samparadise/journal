@@ -146,6 +146,18 @@
       } catch (_) { /* no local.json → prod */ }
     }
 
+    // The board is admin-gated server-side. We send the signed-in device token
+    // (the same jupiterDeviceID cookie j2auth sets on this domain) as
+    // X-User-Token. If you're not signed in / not an admin, the server returns
+    // 401/403 and we say so rather than showing a broken board.
+    function deviceToken(){
+      const m = document.cookie.match(/(?:^|; )jupiterDeviceID=([^;]+)/);
+      return m ? decodeURIComponent(m[1]) : '';
+    }
+    function authHeaders(extra){
+      return Object.assign({'X-User-Token': deviceToken()}, extra || {});
+    }
+
     function fmtDate(iso){
       if(!iso) return '—';
       const [y,m,d] = iso.split('T')[0].split('-').map(Number);
@@ -157,13 +169,26 @@
     }
 
     async function load(){
+      const state = document.getElementById('state');
+      if(!deviceToken()){
+        state.textContent = 'Please sign in to July Journal on this device, then reload the board.';
+        return;
+      }
       try {
-        const res = await fetch(API + '/journal/board/');
+        const res = await fetch(API + '/journal/board/', { headers: authHeaders() });
+        if(res.status === 401){
+          state.textContent = 'Your session has expired — sign in again on July Journal, then reload.';
+          return;
+        }
+        if(res.status === 403){
+          state.textContent = 'This account is not allowed to view the board.';
+          return;
+        }
         if(!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         render(data);
       } catch (err) {
-        document.getElementById('state').textContent = 'Could not load the board: ' + err.message;
+        state.textContent = 'Could not load the board: ' + err.message;
       }
     }
 
@@ -267,7 +292,7 @@
       try {
         const res = await fetch(API + '/journal/board/synopsis/', {
           method: 'POST',
-          headers: {'Content-Type': 'application/json'},
+          headers: authHeaders({'Content-Type': 'application/json'}),
           body: JSON.stringify({ uuid })
         });
         if(!res.ok) throw new Error('HTTP ' + res.status);
